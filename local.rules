@@ -1,0 +1,30 @@
+# SQL Injection
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL SQLi - UNION SELECT"; flow:to_server,established; content:"union", nocase; content:"select", nocase; sid:1000001; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL SQLi - OR 1=1"; flow:to_server,established; content:"or", nocase; content:"1=1", nocase; sid:1000002; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL SQLi - single quote probe"; flow:to_server,established; content:"'"; sid:1000003; rev:1;)
+
+# XSS
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL XSS - script tag"; flow:to_server,established; content:"<script", nocase; sid:1000010; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL XSS - javascript handler"; flow:to_server,established; content:"javascript:", nocase; sid:1000011; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL XSS - onerror event"; flow:to_server,established; content:"onerror=", nocase; sid:1000012; rev:1;)
+
+# LFI
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL LFI - directory traversal"; flow:to_server,established; content:"../"; sid:1000020; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL LFI - etc passwd"; flow:to_server,established; content:"etc/passwd", nocase; sid:1000021; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL LFI-Upload - shell.php accessed via LFI"; content:"page=", nocase; content:"shell.php", nocase; sid:1000040; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL LFI-Upload - polyglot shell.png via LFI"; content:"page=", nocase; content:"shell.png", nocase; sid:1000041; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL LFI-Upload - traversal into uploads dir"; content:"page=", nocase; content:"hackable/uploads", nocase; sid:1000042; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL LFI-Upload - RCE cmd execution"; content:"hackable/uploads", nocase; content:"cmd=", nocase; sid:1000043; rev:1;)
+
+# RFI
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL RFI - remote http include"; flow:to_server,established; content:"=http://", nocase; sid:1000022; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL RFI - remote https include"; flow:to_server,established; content:"=https://", nocase; sid:1000023; rev:1;)
+
+# File Upload - PHP Shell
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL FileUpload - PHP tag in upload"; flow:to_server,established; content:"<?php", nocase; sid:1000030; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL FileUpload - shell_exec in upload"; flow:to_server,established; content:"shell_exec", nocase; sid:1000031; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL FileUpload - PHP extension bypass"; flow:to_server,established; content:"filename=", nocase; content:".php", nocase; sid:1000032; rev:1;)
+
+# File Upload - Execution Detection
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL FileUpload - Access uploaded PHP shell"; content:"/hackable/uploads/", nocase; content:".php", nocase; sid:1000033; rev:1;)
+alert tcp any any -> $HOME_NET 80 (msg:"LOCAL FileUpload - CMD parameter RCE"; content:"/hackable/uploads/", nocase; content:"cmd=", nocase; sid:1000034; rev:1;)
